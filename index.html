@@ -887,9 +887,17 @@ const Coq=(()=>{
     a.stroll(marche,de,px,borne(Math.abs(px-de)*2.1,120,460),()=>{ x=px; if(px>max()*.55) a.look(-1); else a.look(1); if(puis) puis(); });
   }
   function arret(){ if(a&&a.mover) pose(a.mover.x); }
+  // La bulle se tient du côté où elle rentre dans l'écran, et change de côté s'il se met à marcher
+  function cote(neuve){
+    if(!neuve&&!bulle.classList.contains('on')) return;
+    const p=ici(), L=large(), w=bulle.offsetWidth, droite=p+L*.84+w-scene.offsetWidth, gauche=w-L*.2-p, g=bulle.classList.contains('g');
+    const change=neuve?g!==(droite>gauche):g?gauche>12&&droite<gauche:droite>12&&gauche<droite;
+    if(change){ bulle.classList.toggle('g',!g); if(!neuve&&bulle.animate) bulle.animate([{transform:'scale(.5)'},{transform:'none'}],160); }
+    bulle.style.translate=`${(change?!g:g) ? Math.max(0,gauche-8) : -Math.max(0,droite-8)}px`;
+    requestAnimationFrame(()=>cote());
+  }
   function dit(txt,fort,duree){
-    clearTimeout(tBulle); bulle.textContent=txt; bulle.classList.toggle('fort',!!fort);
-    bulle.classList.toggle('g',ici()+large()*.5>scene.offsetWidth*.52); bulle.classList.add('on');
+    const la=bulle.classList.contains('on'); clearTimeout(tBulle); bulle.textContent=txt; bulle.classList.toggle('fort',!!fort); bulle.classList.add('on'); if(!la) cote(true);
     tBulle=setTimeout(()=>bulle.classList.remove('on'),duree||1500); dernierMot=performance.now();
   }
   // Une réaction programmée ne doit pas déborder sur la partie suivante
